@@ -92,6 +92,13 @@
   .row.first .row-top b::before { content: "🏆 "; }
   .row-votes { color: var(--muted); font-size: 12px; margin-top: 4px; }
   .note { font-size: 12px; color: var(--muted); margin-top: 8px; }
+  .section-title { margin: 34px 0 6px; font-size: 13px; letter-spacing: .3em; text-transform: uppercase; color: var(--gold); text-align: center; }
+  .section-sub { text-align: center; color: var(--muted); font-size: 14px; margin: 0 0 16px; }
+  .badge-muted { color: var(--muted); border-color: var(--line); }
+  .names { display: flex; flex-wrap: wrap; gap: 8px; }
+  .name { background: var(--panel-2); border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; font-weight: 600; font-size: 14px; }
+  .duel { font-size: 20px; font-weight: 800; text-align: center; padding: 6px 0; }
+  .duel span { color: var(--gold); margin: 0 12px; font-size: 15px; }
   .hidden { display: none !important; }
   .spinner { color: var(--muted); text-align: center; padding: 40px 0; }
   footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 28px; }
@@ -132,6 +139,7 @@
     </div>
     <div id="status" class="alert alert-info hidden"></div>
     <div id="ballot"></div>
+    <div id="others"></div>
     <div id="results" class="hidden"></div>
   </section>
 
@@ -148,6 +156,15 @@
 <script>
 // Adresse du Worker Cloudflare (à remplacer par la tienne, sans / à la fin).
 const WORKER_URL = 'https://pole-awards-vote.contactprolite-01.workers.dev';
+
+// Trophées calculés aux stats : affichés sans vote, nommés par ordre alphabétique (aucun gagnant révélé).
+const OTHER_AWARDS = [
+  { name: "Qualifications", desc: "Le championnat des qualifs de toute la saison.", names: ["Aymane", "Azirex", "Gabzer", "Gamar", "Hugocrx"] },
+  { name: "Remontée de la saison", desc: "La plus grosse remontée en une seule course.", names: ["Chowski", "Ghostesque", "Naga", "Ryzen", "Tosi", "Zeubotron"] },
+  { name: "Progression de l’année", desc: "La plus belle progression depuis la saison 3.", names: ["Gabzer", "LaPelouse", "Naga", "Noah", "Nonoflo"] },
+  { name: "Les Piliers de la Pole", desc: "Toujours là, course après course.", names: ["Akstiti", "KiwiToxic", "Lecoq", "Lizou", "Nathox"] },
+  { name: "Duel de la saison", desc: "La rivalité de la saison.", duel: ["Aymane", "Draxyee"] },
+];
 
 const ERRORS = {
   'annule': 'Connexion annulée.',
@@ -259,7 +276,24 @@ function renderBallot() {
     const votable = me.categories.filter((c) => c.nominees.length).length;
     msg.textContent = changes
       ? changes + (changes > 1 ? ' choix à valider' : ' choix à valider')
-      : done + ' / ' + votable + ' catégorie' + (votable > 1 ? 's' : '') + ' votée' + (done > 1 ? 's' : '');
+      : done + ' / ' + votable + ' catégorie' + (votable > 1 ? 's' : '') + ' votée' + (votable > 1 ? 's' : '');
+  }
+}
+
+function renderOthers() {
+  const box = $("others");
+  box.replaceChildren(
+    el("h3", { class: "section-title" }, "Les autres trophées"),
+    el("p", { class: "section-sub" }, "Ceux-là se jouent aux stats : pas de vote, verdict au live."),
+  );
+  for (const a of OTHER_AWARDS) {
+    const card = el("div", { class: "card cat" },
+      el("div", { class: "cat-head" }, el("h2", {}, a.name), el("span", { class: "badge badge-muted" }, "Calculé aux stats")),
+      el("p", { class: "desc" }, a.desc),
+    );
+    if (a.duel) card.append(el("div", { class: "duel" }, a.duel[0], el("span", {}, "VS"), a.duel[1]));
+    else card.append(el("div", { class: "names" }, ...a.names.map((n) => el("span", { class: "name" }, n))));
+    box.append(card);
   }
 }
 
@@ -327,6 +361,7 @@ function switchTab(tab) {
   $('tab-vote').classList.toggle('active', !results);
   $('tab-results').classList.toggle('active', results);
   $('ballot').classList.toggle('hidden', results);
+  $('others').classList.toggle('hidden', results);
   $('status').classList.toggle('hidden', results || !$('status').textContent);
   $('results').classList.toggle('hidden', !results);
   $('bar').classList.toggle('hidden', results);
@@ -352,6 +387,7 @@ async function init() {
   $('tab-results').classList.toggle('hidden', !state.me.isAdmin);
   show('app');
   renderBallot();
+  renderOthers();
 }
 
 $('btn-login').addEventListener('click', () => { location.href = WORKER_URL + '/login'; });
