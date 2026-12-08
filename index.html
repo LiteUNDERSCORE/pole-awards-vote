@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pole Awards : Le Dernier Tour — Votes</title>
+<meta name="referrer" content="no-referrer">
+<style>
+  :root {
+    --bg: #0b0b0f;
+    --panel: #15151c;
+    --panel-2: #1d1d27;
+    --line: #2a2a36;
+    --text: #f2f0ea;
+    --muted: #9a98a3;
+    --gold: #d9b45a;
+    --gold-2: #f1d48a;
+    --red: #e0453a;
+    --ok: #4cc38a;
+    --discord: #5865f2;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    min-height: 100vh;
+    background:
+      radial-gradient(1200px 500px at 50% -200px, rgba(217, 180, 90, .18), transparent 70%),
+      var(--bg);
+  }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 32px 20px 120px; }
+  header { text-align: center; margin-bottom: 28px; }
+  .kicker { letter-spacing: .35em; font-size: 12px; color: var(--gold); text-transform: uppercase; }
+  h1 { font-size: clamp(34px, 7vw, 58px); margin: 6px 0 0; letter-spacing: .04em; font-weight: 800; }
+  h1 span { color: var(--gold); }
+  .sub { color: var(--muted); margin-top: 6px; font-size: 15px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 22px; }
+  .center { text-align: center; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 10px; border: 0; cursor: pointer;
+    border-radius: 12px; padding: 13px 20px; font-size: 16px; font-weight: 700; font-family: inherit;
+    transition: transform .08s ease, filter .15s ease;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn-discord { background: var(--discord); color: #fff; }
+  .btn-gold { background: linear-gradient(180deg, var(--gold-2), var(--gold)); color: #1a1406; }
+  .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--line); padding: 8px 12px; font-size: 13px; font-weight: 600; }
+  .btn:hover:not(:disabled) { filter: brightness(1.08); }
+  .alert { border-radius: 12px; padding: 12px 16px; margin-bottom: 18px; font-size: 15px; }
+  .alert-err { background: rgba(224, 69, 58, .12); border: 1px solid rgba(224, 69, 58, .4); }
+  .alert-info { background: rgba(217, 180, 90, .1); border: 1px solid rgba(217, 180, 90, .35); }
+  .userbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+  .who { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+  .who img { width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--gold); }
+  .tabs { display: flex; gap: 6px; }
+  .tab { background: var(--panel); border: 1px solid var(--line); color: var(--muted); padding: 8px 14px; border-radius: 10px; cursor: pointer; font-weight: 600; font-family: inherit; font-size: 14px; }
+  .tab.active { color: #1a1406; background: var(--gold); border-color: var(--gold); }
+  .cat { margin-bottom: 18px; }
+  .cat-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 4px; }
+  .cat h2 { margin: 0; font-size: 21px; }
+  .badge { font-size: 12px; color: var(--gold); border: 1px solid rgba(217, 180, 90, .45); border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+  .desc { color: var(--muted); font-size: 14px; margin: 2px 0 14px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+  .nominee {
+    text-align: left; background: var(--panel-2); border: 1.5px solid var(--line); color: var(--text);
+    border-radius: 12px; padding: 14px; cursor: pointer; font-family: inherit; font-size: 15px; font-weight: 600;
+    display: flex; flex-direction: column; gap: 6px; transition: border-color .12s ease, background .12s ease;
+  }
+  .nominee:hover:not(:disabled) { border-color: rgba(217, 180, 90, .6); }
+  .nominee.selected { border-color: var(--gold); background: rgba(217, 180, 90, .12); }
+  .nominee.selected::after { content: "✓ Ton choix"; font-size: 12px; color: var(--gold); }
+  .nominee:disabled { cursor: default; }
+  .nominee .detail { font-weight: 400; font-size: 13px; color: var(--muted); }
+  .nominee a { font-weight: 600; font-size: 13px; color: var(--gold-2); }
+  .soon { color: var(--muted); font-style: italic; font-size: 14px; }
+  .bar {
+    position: fixed; left: 0; right: 0; bottom: 0; padding: 14px 20px;
+    background: rgba(11, 11, 15, .92); backdrop-filter: blur(8px); border-top: 1px solid var(--line);
+  }
+  .bar-inner { max-width: 860px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .bar-msg { color: var(--muted); font-size: 14px; }
+  .bar-msg.ok { color: var(--ok); }
+  .bar-msg.err { color: var(--red); }
+  .res-meta { color: var(--muted); font-size: 14px; margin-bottom: 16px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  .pools { color: var(--muted); font-size: 13px; margin: 0 0 12px; }
+  .row { margin: 10px 0; }
+  .row-top { display: flex; justify-content: space-between; font-size: 15px; margin-bottom: 5px; }
+  .row-top b { font-weight: 700; }
+  .track { height: 10px; background: var(--panel-2); border-radius: 999px; overflow: hidden; }
+  .fill { height: 100%; background: linear-gradient(90deg, var(--gold), var(--gold-2)); border-radius: 999px; }
+  .row.first .row-top b::before { content: "🏆 "; }
+  .row-votes { color: var(--muted); font-size: 12px; margin-top: 4px; }
+  .note { font-size: 12px; color: var(--muted); margin-top: 8px; }
+  .hidden { display: none !important; }
+  .spinner { color: var(--muted); text-align: center; padding: 40px 0; }
+  footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 28px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">Pole Championship</div>
+    <h1>POLE <span>AWARDS</span></h1>
+    <div class="sub">Le Dernier Tour · Votes</div>
+  </header>
+
+  <div id="error" class="alert alert-err hidden"></div>
+
+  <section id="view-loading" class="spinner">Chargement…</section>
+
+  <section id="view-login" class="card center hidden">
+    <p style="margin-top:0;font-size:17px">Connecte-toi avec Discord pour voter.</p>
+    <p class="desc" style="margin-bottom:20px">
+      Le site lit seulement ton pseudo et tes rôles sur le serveur de la Pole, pour savoir quel bulletin te donner.
+      Il ne peut rien publier ni lire tes messages.
+    </p>
+    <button id="btn-login" class="btn btn-discord">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.3a18.4 18.4 0 0 0-5.6 0L8.6 3a19.7 19.7 0 0 0-4.9 1.5C.6 9.1-.3 13.6.1 18.1a19.9 19.9 0 0 0 6 3l1.3-2.1c-.7-.3-1.4-.6-2-1l.5-.4a14.2 14.2 0 0 0 12.2 0l.5.4c-.6.4-1.3.7-2 1l1.3 2.1a19.8 19.8 0 0 0 6-3c.5-5.2-.9-9.7-3.6-13.7zM8 15.3c-1.2 0-2.2-1.1-2.2-2.4S6.8 10.5 8 10.5s2.2 1.1 2.2 2.4-1 2.4-2.2 2.4zm8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4z"/></svg>
+      Se connecter avec Discord
+    </button>
+  </section>
+
+  <section id="view-app" class="hidden">
+    <div class="userbar">
+      <div class="who"><img id="avatar" alt=""><span id="username"></span></div>
+      <div class="tabs">
+        <button id="tab-vote" class="tab active">Voter</button>
+        <button id="tab-results" class="tab hidden">Résultats</button>
+        <button id="btn-logout" class="btn btn-ghost">Déconnexion</button>
+      </div>
+    </div>
+    <div id="status" class="alert alert-info hidden"></div>
+    <div id="ballot"></div>
+    <div id="results" class="hidden"></div>
+  </section>
+
+  <footer>Une voix par compte Discord et par catégorie. Tu peux changer d'avis jusqu'à la fermeture des votes.</footer>
+</div>
+
+<div id="bar" class="bar hidden">
+  <div class="bar-inner">
+    <span id="bar-msg" class="bar-msg"></span>
+    <button id="btn-save" class="btn btn-gold" disabled>Valider mes votes</button>
+  </div>
+</div>
+
+<script>
+// Adresse du Worker Cloudflare (à remplacer par la tienne, sans / à la fin).
+const WORKER_URL = 'https://pole-awards-vote.contactprolite-01.workers.dev';
+
+const ERRORS = {
+  'annule': 'Connexion annulée.',
+  'session': 'La connexion a expiré, réessaie.',
+  'discord': "Discord n'a pas répondu, réessaie dans un instant.",
+  'pas-membre': 'Il faut être sur le serveur Discord de la Pole pour voter.',
+  'votes-fermes': 'Les votes sont fermés.',
+  'pas-le-droit': "Tu ne peux pas voter dans cette catégorie.",
+};
+
+const $ = (id) => document.getElementById(id);
+let state = { me: null, pending: {} };
+
+function token() { return sessionStorage.getItem('pa_session'); }
+
+function showError(msg) {
+  const el = $('error');
+  el.textContent = msg;
+  el.classList.toggle('hidden', !msg);
+}
+
+function show(view) {
+  for (const v of ['loading', 'login', 'app']) $('view-' + v).classList.toggle('hidden', v !== view);
+  $('bar').classList.toggle('hidden', view !== 'app' || $('tab-results').classList.contains('active'));
+}
+
+async function api(path, options = {}) {
+  const res = await fetch(WORKER_URL + path, {
+    ...options,
+    headers: { 'Authorization': 'Bearer ' + token(), ...(options.body ? { 'Content-Type': 'application/json' } : {}) },
+  });
+  const data = await res.json().catch(() => ({}));
+  if (res.status === 401) {
+    sessionStorage.removeItem('pa_session');
+    show('login');
+    throw new Error('Ta session a expiré, reconnecte-toi.');
+  }
+  if (!res.ok) throw new Error(ERRORS[data.error] || 'Erreur, réessaie.');
+  return data;
+}
+
+function fmtDate(iso) {
+  return new Date(iso).toLocaleString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+}
+
+function el(tag, attrs = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === 'class') node.className = v;
+    else if (k.startsWith('on')) node.addEventListener(k.slice(2), v);
+    else node.setAttribute(k, v);
+  }
+  for (const c of children) if (c != null) node.append(c);
+  return node;
+}
+
+function renderBallot() {
+  const { me, pending } = state;
+  const open = me.window.open;
+  const box = $('ballot');
+  box.replaceChildren();
+
+  const status = $('status');
+  if (!open) {
+    status.textContent = me.window.opensAt && Date.parse(me.window.opensAt) > Date.now()
+      ? 'Les votes ouvrent ' + fmtDate(me.window.opensAt) + '.'
+      : 'Les votes sont fermés. Rendez-vous au live !';
+  } else {
+    status.textContent = me.window.closesAt ? 'Votes ouverts jusqu’au ' + fmtDate(me.window.closesAt) + '.' : '';
+  }
+  status.classList.toggle('hidden', !status.textContent);
+
+  for (const cat of me.categories) {
+    const current = pending[cat.id] ?? cat.myVote;
+    const card = el('div', { class: 'card cat' },
+      el('div', { class: 'cat-head' },
+        el('h2', {}, cat.name),
+        el('span', { class: 'badge' }, 'Tu votes : ' + cat.poolLabel + (cat.poolWeight < 1 ? ' · ' + Math.round(cat.poolWeight * 100) + ' % du résultat' : '')),
+      ),
+      el('p', { class: 'desc' }, cat.desc),
+    );
+    if (!cat.nominees.length) {
+      card.append(el('p', { class: 'soon' }, 'Les nommés arrivent bientôt.'));
+    } else {
+      const grid = el('div', { class: 'grid' });
+      for (const n of cat.nominees) {
+        const btn = el('button', {
+          class: 'nominee' + (current === n.id ? ' selected' : ''),
+          onclick: () => { state.pending[cat.id] = n.id; renderBallot(); },
+        }, n.label);
+        if (!open) btn.disabled = true;
+        if (n.detail) btn.append(el('span', { class: 'detail' }, n.detail));
+        if (n.clip && /^https:\/\//.test(n.clip)) {
+          btn.append(el('a', { href: n.clip, target: '_blank', rel: 'noopener noreferrer', onclick: (e) => e.stopPropagation() }, '▶ Voir le clip'));
+        }
+        grid.append(btn);
+      }
+      card.append(grid);
+    }
+    box.append(card);
+  }
+
+  const changes = Object.entries(pending).filter(([id, v]) => me.categories.find((c) => c.id === id)?.myVote !== v).length;
+  $('btn-save').disabled = !open || changes === 0;
+  const msg = $('bar-msg');
+  if (!msg.dataset.sticky) {
+    msg.className = 'bar-msg';
+    const done = me.categories.filter((c) => c.myVote).length;
+    const votable = me.categories.filter((c) => c.nominees.length).length;
+    msg.textContent = changes
+      ? changes + (changes > 1 ? ' choix à valider' : ' choix à valider')
+      : done + ' / ' + votable + ' catégorie' + (votable > 1 ? 's' : '') + ' votée' + (done > 1 ? 's' : '');
+  }
+}
+
+function flash(text, kind) {
+  const msg = $('bar-msg');
+  msg.textContent = text;
+  msg.className = 'bar-msg ' + kind;
+  msg.dataset.sticky = '1';
+  setTimeout(() => { delete msg.dataset.sticky; renderBallot(); }, 2500);
+}
+
+async function save() {
+  const btn = $('btn-save');
+  btn.disabled = true;
+  try {
+    await api('/api/vote', { method: 'POST', body: JSON.stringify({ votes: state.pending }) });
+    state.me = await api('/api/me');
+    state.pending = {};
+    renderBallot();
+    flash('Votes enregistrés ✓', 'ok');
+  } catch (e) {
+    flash(e.message, 'err');
+    btn.disabled = false;
+  }
+}
+
+async function loadResults() {
+  const box = $('results');
+  box.replaceChildren(el('div', { class: 'spinner' }, 'Calcul des résultats…'));
+  try {
+    const data = await api('/api/results');
+    box.replaceChildren(el('div', { class: 'res-meta' },
+      el('span', {}, data.voters + ' votant' + (data.voters > 1 ? 's' : '')),
+      el('span', {}, 'Mis à jour ' + fmtDate(data.generatedAt)),
+      el('button', { class: 'btn btn-ghost', onclick: loadResults }, 'Actualiser'),
+    ));
+    for (const cat of data.categories) {
+      const card = el('div', { class: 'card cat' }, el('div', { class: 'cat-head' }, el('h2', {}, cat.name)));
+      card.append(el('p', { class: 'pools' }, cat.pools.map((p) => p.label + ' ' + Math.round(p.weight * 100) + ' % (' + p.voters + ' votant' + (p.voters > 1 ? 's' : '') + ')').join(' · ')));
+      if (!cat.nominees.length) {
+        card.append(el('p', { class: 'soon' }, 'Pas encore de nommés.'));
+      } else {
+        const total = cat.pools.reduce((s, p) => s + p.voters, 0);
+        cat.nominees.forEach((n, i) => {
+          card.append(el('div', { class: 'row' + (i === 0 && total ? ' first' : '') },
+            el('div', { class: 'row-top' }, el('b', {}, n.label), el('span', {}, n.score.toLocaleString('fr-FR') + ' %')),
+            el('div', { class: 'track' }, el('div', { class: 'fill', style: 'width:' + n.score + '%' })),
+            el('div', { class: 'row-votes' }, cat.pools.map((p) => p.label + ' : ' + n.votes[p.id]).join(' · ')),
+          ));
+        });
+        if (cat.redistributed) card.append(el('p', { class: 'note' }, 'Un groupe n’a pas encore voté : sa part est répartie sur les autres pour l’instant.'));
+        if (total && cat.nominees.length > 1 && cat.nominees[0].score === cat.nominees[1].score) {
+          card.append(el('p', { class: 'note' }, '⚠ Égalité en tête.'));
+        }
+      }
+      box.append(card);
+    }
+  } catch (e) {
+    box.replaceChildren(el('div', { class: 'alert alert-err' }, e.message));
+  }
+}
+
+function switchTab(tab) {
+  const results = tab === 'results';
+  $('tab-vote').classList.toggle('active', !results);
+  $('tab-results').classList.toggle('active', results);
+  $('ballot').classList.toggle('hidden', results);
+  $('status').classList.toggle('hidden', results || !$('status').textContent);
+  $('results').classList.toggle('hidden', !results);
+  $('bar').classList.toggle('hidden', results);
+  if (results) loadResults();
+}
+
+async function init() {
+  // Retour de Discord : #session=... ou #erreur=...
+  const hash = new URLSearchParams(location.hash.slice(1));
+  if (hash.get('session')) sessionStorage.setItem('pa_session', hash.get('session'));
+  if (hash.get('erreur')) showError(ERRORS[hash.get('erreur')] || 'Erreur de connexion, réessaie.');
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+
+  if (!token()) return show('login');
+  try {
+    state.me = await api('/api/me');
+  } catch (e) {
+    if (token()) { showError(e.message); return show('login'); }
+    return;
+  }
+  $('avatar').src = state.me.user.avatar;
+  $('username').textContent = state.me.user.name;
+  $('tab-results').classList.toggle('hidden', !state.me.isAdmin);
+  show('app');
+  renderBallot();
+}
+
+$('btn-login').addEventListener('click', () => { location.href = WORKER_URL + '/login'; });
+$('btn-logout').addEventListener('click', () => { sessionStorage.removeItem('pa_session'); state = { me: null, pending: {} }; show('login'); });
+$('btn-save').addEventListener('click', save);
+$('tab-vote').addEventListener('click', () => switchTab('vote'));
+$('tab-results').addEventListener('click', () => switchTab('results'));
+init();
+</script>
+</body>
+</html>
