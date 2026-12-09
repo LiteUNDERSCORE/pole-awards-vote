@@ -160,6 +160,29 @@
   footer .links a:hover { color: #fff; }
   footer small { color: var(--muted); font-weight: 600; }
 
+  /* Comment ça marche */
+  .rules { max-width: 1240px; margin: 0 auto; padding: 60px 26px 30px; }
+  .rules-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+  .panel { border: 1px solid rgba(143,91,255,.45); background: linear-gradient(180deg, rgba(61,34,137,.35), rgba(7,6,12,.6)); padding: 26px 24px; }
+  .panel h3 { margin: 0 0 6px; font-size: clamp(20px, 2.4vw, 28px); }
+  .panel > p { margin: 0 0 18px; color: var(--muted); font-weight: 600; line-height: 1.6; font-size: 14px; }
+  .vrow { display: grid; grid-template-columns: 170px 1fr; gap: 12px; align-items: center; margin: 10px 0; }
+  .vrow b, .nrow b { font-size: 12px; font-weight: 900; text-transform: uppercase; letter-spacing: .04em; }
+  .split { display: flex; height: 26px; font-size: 11px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; }
+  .split span { display: grid; place-items: center; white-space: nowrap; overflow: hidden; }
+  .s-jury { background: #fff; color: #3d2289; }
+  .s-public { background: var(--neon); color: #fff; }
+  .s-pilotes { background: var(--pink); color: #2a0a2a; }
+  .legend { margin: 18px 0 0; padding: 0; list-style: none; font-size: 13px; font-weight: 600; color: var(--muted); line-height: 1.5; }
+  .legend li { margin: 6px 0; }
+  .legend i { display: inline-block; width: 10px; height: 10px; margin-right: 8px; }
+  .rules-list { margin: 18px 0 0; padding: 16px 0 0; border-top: 1px solid rgba(255,255,255,.12); list-style: none; font-size: 13px; font-weight: 600; color: #fff; line-height: 1.5; }
+  .rules-list li { margin: 7px 0; padding-left: 18px; position: relative; }
+  .rules-list li::before { content: ""; position: absolute; left: 0; top: .5em; width: 7px; height: 7px; background: var(--lilac); box-shadow: 0 0 8px var(--neon); }
+  .nrow { padding: 11px 0; border-bottom: 1px solid rgba(255,255,255,.1); }
+  .nrow:last-child { border-bottom: 0; }
+  .nrow span { display: block; margin-top: 3px; color: var(--muted); font-size: 13px; font-weight: 600; line-height: 1.5; }
+  @media (max-width: 860px) { .rules-grid { grid-template-columns: 1fr; } .vrow { grid-template-columns: 1fr; gap: 5px; } .split { font-size: 10px; letter-spacing: 0; } .panel { padding: 22px 16px; } }
   .reveal { opacity: 0; transform: translateY(30px); transition: opacity .8s ease, transform .8s cubic-bezier(.2,.8,.2,1); }
   .reveal.in { opacity: 1; transform: none; }
 
@@ -194,7 +217,7 @@
   <a class="logo-img" href="#top"><img src="media/logo-pole-blanc.png" alt="Pole Championship"></a>
   <div class="nav-r">
     <a class="chip" href="#live"><span class="dot"></span>Live</a>
-    <a class="chip" href="#prix">Les nommés</a>
+    <a class="chip" href="#prix">Les nommés</a><a class="chip" href="#regles">Les règles</a>
     <a class="chip solid" href="vote/">Voter</a>
   </div>
 </nav>
@@ -268,6 +291,50 @@
       <p>Vote ouvert : c'est à vous de choisir. Révélé en live : réponse le 19 décembre.</p>
     </div>
     <div id="stack"></div>
+  </section>
+
+  <!-- Comment ça marche -->
+  <section id="regles" class="rules">
+    <div class="head reveal">
+      <div><div class="label">Les règles</div><h2 class="glow">Comment <span class="acc">ça marche</span></h2></div>
+      <p>Qui vote pour quoi, et comment les nommés ont été choisis.</p>
+    </div>
+    <div class="rules-grid">
+      <div class="panel reveal">
+        <h3 class="glow">Qui vote ?</h3>
+        <p>Quand deux groupes votent, chacun compte pour une part fixe du résultat, peu importe combien de personnes votent dans chaque groupe.</p>
+        <div class="vrow"><b>Révélation de la saison</b><div class="split"><span class="s-jury" style="width:70%">Jury 70 %</span><span class="s-public" style="width:30%">Public 30 %</span></div></div>
+        <div class="vrow"><b>Course de l’année</b><div class="split"><span class="s-jury" style="width:70%">Jury 70 %</span><span class="s-public" style="width:30%">Public 30 %</span></div></div>
+        <div class="vrow"><b>Prix du Dépassement</b><div class="split"><span class="s-public" style="width:100%">Public 100 %</span></div></div>
+        <div class="vrow"><b>Prix de la Rivalité</b><div class="split"><span class="s-public" style="width:100%">Public 100 %</span></div></div>
+        <div class="vrow"><b>Pilote de la saison</b><div class="split"><span class="s-jury" style="width:50%">Jury 50 %</span><span class="s-pilotes" style="width:50%">Pilotes 50 %</span></div></div>
+        <ul class="legend">
+          <li><i class="s-jury"></i>Jury : l’équipe de la Pole (admins, modération, FIA, coordination), avec les casters pour la Course de l’année</li>
+          <li><i class="s-public"></i>Public : tous les membres du serveur Discord de la Pole</li>
+          <li><i class="s-pilotes"></i>Pilotes : les pilotes de la saison 4</li>
+        </ul>
+        <ul class="rules-list">
+          <li>Connexion avec ton compte Discord : il faut être sur le serveur de la Pole.</li>
+          <li>Une voix par compte et par prix. Tu peux changer d’avis jusqu’à la fermeture des votes.</li>
+          <li>Si tu as plusieurs rôles, tu votes avec le plus haut : jury, puis pilotes, puis public.</li>
+          <li>Les résultats restent secrets jusqu’au live du 19 décembre.</li>
+        </ul>
+      </div>
+      <div class="panel reveal">
+        <h3 class="glow">Comment les nommés ont été choisis</h3>
+        <p>Certains prix sont calculés sur les résultats de la saison, d’autres sont choisis par vote.</p>
+        <div class="nrow"><b>Prix de la Pole</b><span>Le championnat des qualifs : chaque qualif de la saison rapporte des points au barème F1, plus 10 points par pole.</span></div>
+        <div class="nrow"><b>Prix de la Remontée</b><span>Le plus de places gagnées en une seule course, de la grille de départ au drapeau à damier.</span></div>
+        <div class="nrow"><b>Prix de la Constance</b><span>Nommés proposés par la FIA, puis vote du jury.</span></div>
+        <div class="nrow"><b>Prix de la Progression</b><span>Le plus gros bond au classement entre la saison 3 (Div A et Div B) et la saison 4.</span></div>
+        <div class="nrow"><b>Révélation de la saison</b><span>Les rookies : les pilotes dont la saison 4 est la première saison officielle.</span></div>
+        <div class="nrow"><b>Course de l’année</b><span>Les plus belles courses de la saison, proposées par la FIA.</span></div>
+        <div class="nrow"><b>???</b><span>Surprise. Réponse en live.</span></div>
+        <div class="nrow"><b>Prix du Dépassement</b><span>Les plus beaux dépassements de la saison.</span></div>
+        <div class="nrow"><b>Prix de la Rivalité</b><span>Les duels les plus serrés : des pilotes qui se sont souvent retrouvés face à face, à égalité parfaite.</span></div>
+        <div class="nrow"><b>Pilote de la saison</b><span>Les pilotes qui ont marqué la saison 4.</span></div>
+      </div>
+    </div>
   </section>
 
   <!-- Fin, comme le dernier carton de la vidéo -->
