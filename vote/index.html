@@ -95,7 +95,8 @@
     text-shadow: 0 0 4px rgba(255,255,255,.8), 0 0 16px rgba(190,150,255,.9), 0 0 40px rgba(143,91,255,.8); }
   .badge { display: inline-block; margin-top: 8px; font-size: 11px; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; color: var(--lilac); }
   .desc { color: var(--muted); font-size: 14px; margin: 6px 0 18px; font-weight: 600; text-align: center; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+  .grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+  .grid .nominee { flex: 0 1 200px; }
   .nominee {
     position: relative; text-align: center; background: rgba(7, 6, 12, .35); color: #fff; border: 1px solid rgba(255,255,255,.35);
     padding: 14px 12px; cursor: pointer; font-family: inherit; font-size: 15px; font-weight: 900; text-transform: uppercase; letter-spacing: .04em;
@@ -130,10 +131,28 @@
   .row.first .row-top b::before { content: "🏆 "; }
   .row-votes { color: var(--muted); font-size: 12px; margin-top: 5px; font-weight: 600; }
   .note { font-size: 12px; color: var(--muted); margin-top: 8px; font-weight: 600; }
+  /* Petit encart « Comment sont décidés les prix ? » */
+  .how { margin: 0 0 22px; border: 1px solid rgba(143,91,255,.5); background: rgba(143,91,255,.08); }
+  .how summary { cursor: pointer; list-style: none; padding: 14px 18px; font-weight: 900; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .how summary::-webkit-details-marker { display: none; }
+  .how summary::after { content: "+"; font-size: 20px; color: var(--lilac); }
+  .how[open] summary::after { content: "–"; }
+  .how-body { padding: 0 18px 18px; }
+  .how-body > p { margin: 0 0 14px; color: var(--muted); font-size: 13px; font-weight: 600; }
+  .how-row { display: grid; grid-template-columns: 190px 1fr; gap: 12px; align-items: center; margin: 9px 0; }
+  .how-row b { font-size: 12px; font-weight: 900; text-transform: uppercase; letter-spacing: .04em; }
+  .split { display: flex; height: 24px; font-size: 11px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; }
+  .split span { display: grid; place-items: center; white-space: nowrap; overflow: hidden; }
+  .s-jury { background: #fff; color: #3d2289; }
+  .s-public { background: var(--neon); color: #fff; }
+  .s-pilotes { background: var(--accent); color: #2a0a2a; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 14px; font-size: 12px; font-weight: 600; color: var(--muted); }
+  .legend i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; vertical-align: -1px; }
+  @media (max-width: 600px) { .how-row { grid-template-columns: 1fr; gap: 4px; } }
   .hidden { display: none !important; }
   .spinner { text-align: center; padding: 40px 0; font-weight: 900; letter-spacing: .2em; text-transform: uppercase; color: var(--lilac); }
   footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 30px; font-weight: 600; }
-  @media (max-width: 600px) { .card { padding: 0 14px 22px; } .card::before { margin: 0 -14px 18px; } .grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 600px) { .card { padding: 0 14px 22px; } .card::before { margin: 0 -14px 18px; } .grid .nominee { flex: 1 1 calc(50% - 5px); max-width: calc(50% - 5px); } }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
@@ -152,6 +171,21 @@
     </div></div>
     <div class="stage"></div>
   </header>
+
+  <details class="how">
+    <summary>Comment sont décidés les prix ?</summary>
+    <div class="how-body">
+      <p>Chaque prix a son propre jury de votants. Quand deux groupes votent, chacun compte pour une part du résultat final, peu importe combien de personnes votent dans chaque groupe.</p>
+      <div class="how-row"><b>Prix de la Constance</b><div class="split"><span class="s-jury" style="width:100%">Jury 100 %</span></div></div>
+      <div class="how-row"><b>Course de l’année</b><div class="split"><span class="s-jury" style="width:70%">Jury 70 %</span><span class="s-public" style="width:30%">Public 30 %</span></div></div>
+      <div class="how-row"><b>Révélation de la saison</b><div class="split"><span class="s-jury" style="width:70%">Jury 70 %</span><span class="s-public" style="width:30%">Public 30 %</span></div></div>
+      <div class="how-row"><b>Prix du Dépassement</b><div class="split"><span class="s-public" style="width:100%">Public 100 %</span></div></div>
+      <div class="how-row"><b>Prix de la Rivalité</b><div class="split"><span class="s-public" style="width:100%">Public 100 %</span></div></div>
+      <div class="how-row"><b>Pilote de la saison</b><div class="split"><span class="s-jury" style="width:50%">Jury 50 %</span><span class="s-pilotes" style="width:50%">Pilotes 50 %</span></div></div>
+      <div class="legend"><span><i class="s-jury"></i>Jury : les membres du jury (avec les casters pour la Course de l’année)</span><span><i class="s-public"></i>Public : tous les membres du serveur Discord</span><span><i class="s-pilotes"></i>Pilotes : les pilotes de la saison</span></div>
+      <p style="margin:14px 0 0">Les autres prix ne se votent pas : réponse en live le 19 décembre.</p>
+    </div>
+  </details>
 
   <div id="error" class="alert alert-err hidden"></div>
 
@@ -273,7 +307,6 @@ function renderBallot() {
     const card = el('div', { class: 'card cat' },
       el('div', { class: 'cat-head' },
         el('h2', {}, cat.name),
-        el('span', { class: 'badge' }, 'Tu votes : ' + cat.poolLabel + (cat.poolWeight < 1 ? ' · ' + Math.round(cat.poolWeight * 100) + ' % du résultat' : '')),
       ),
       el('p', { class: 'desc' }, cat.desc),
     );
