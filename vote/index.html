@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pole Awards : The Second Stint — Votes</title>
+<meta name="referrer" content="no-referrer">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="icon" type="image/png" href="../media/favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  /* Même D.A que le site The Second Stint (vidéo d'annonce) : studio noir, mur d'écran violet,
+     projecteurs + grillage + damier, texte blanc lumineux. */
+  :root {
+    --black: #07060c;
+    --wall-1: #3d2289;
+    --wall-2: #221247;
+    --neon: #8f5bff;
+    --lilac: #b9a0ff;
+    --text: #ffffff;
+    --muted: rgba(255, 255, 255, .62);
+    --line: rgba(255, 255, 255, .2);
+    --accent: #ff4fd8;
+    --red: #ff6b6b;
+    --ok: #3dff9a;
+    --discord: #5865f2;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; color: var(--text); }
+  body { font-family: "Montserrat", "Segoe UI", system-ui, sans-serif; min-height: 100vh; background: var(--black); overflow-x: hidden; }
+  a { color: inherit; }
+  .glow { font-weight: 900; text-transform: uppercase; letter-spacing: .02em; color: #fff;
+    text-shadow: 0 0 4px rgba(255,255,255,.8), 0 0 16px rgba(190,150,255,.9), 0 0 40px rgba(143,91,255,.8); }
+  .acc { color: var(--lilac); text-shadow: 0 0 6px rgba(185,160,255,.8), 0 0 24px rgba(143,91,255,.9); }
+  .label { font-size: 11px; font-weight: 800; letter-spacing: .45em; text-transform: uppercase; color: var(--lilac); }
+
+  /* Barre du haut */
+  nav { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; padding: 14px 22px; background: rgba(7, 6, 12, .85); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(143,91,255,.25); }
+  nav img { display: block; height: 34px; width: auto; }
+  .back { font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; text-decoration: none; padding: 10px 14px; border: 1px solid var(--line); }
+  .back:hover { border-color: var(--neon); box-shadow: 0 0 16px rgba(143,91,255,.6); }
+
+  /* Mur d'écran (comme les cartons de la vidéo) */
+  .rig { position: relative; height: 46px; }
+  .lights { position: absolute; left: 3%; right: 3%; top: 10px; display: flex; justify-content: space-between; }
+  .lights i { width: 20px; height: 7px; background: #fff; border-radius: 2px; box-shadow: 0 0 10px #fff, 0 0 26px rgba(255,255,255,.7); }
+  .fence { position: absolute; left: 0; right: 0; bottom: 0; height: 12px;
+    background: repeating-linear-gradient(45deg, transparent 0 4px, rgba(255,255,255,.3) 4px 5px), repeating-linear-gradient(-45deg, transparent 0 4px, rgba(255,255,255,.3) 4px 5px), #1d1a26;
+    border-top: 2px solid rgba(255,255,255,.4); }
+  .wall, .card { position: relative; background:
+      repeating-linear-gradient(90deg, rgba(0,0,0,.18) 0 1px, transparent 1px 4px),
+      repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0 1px, transparent 1px 4px),
+      radial-gradient(ellipse 70% 100% at 50% 0%, #5b36c4, var(--wall-1) 45%, var(--wall-2) 100%);
+    box-shadow: 0 0 0 5px #121019, 0 24px 60px rgba(0,0,0,.55); }
+  .wall::before, .card::before { content: ""; display: block; height: 18px;
+    background: repeating-conic-gradient(#fff 0 25%, transparent 0 50%) 0 0 / 36px 18px;
+    -webkit-mask-image: linear-gradient(90deg, #000 0 36%, rgba(0,0,0,.25) 40% 60%, #000 64%); mask-image: linear-gradient(90deg, #000 0 36%, rgba(0,0,0,.25) 40% 60%, #000 64%); }
+
+  .wrap { position: relative; max-width: 900px; margin: 0 auto; padding: 26px 18px 130px; }
+  header .wall-in { text-align: center; padding: 34px 20px 40px; }
+  header h1 { margin: 10px 0 0; font-size: clamp(36px, 8vw, 72px); line-height: 1; }
+  header .sub { margin-top: 12px; font-size: clamp(12px, 1.8vw, 16px); }
+  .stage { height: 40px; margin: 0 -40px 26px; background: radial-gradient(ellipse 60% 100% at 50% 0, rgba(106,63,216,.5), transparent 70%); border-top: 3px solid var(--neon); border-radius: 50% / 0 0 100% 100%; box-shadow: 0 -2px 18px var(--neon); }
+
+  .card { margin-bottom: 22px; padding: 0 22px 26px; }
+  .card::before { margin: 0 -22px 20px; }
+  .center { text-align: center; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; border: 0; cursor: pointer; padding: 14px 24px; font-size: 14px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; font-family: inherit; color: #fff; transition: transform .15s ease, box-shadow .15s ease; }
+  .btn:hover:not(:disabled) { transform: translateY(-2px); }
+  .btn:active:not(:disabled) { transform: translateY(1px); }
+  .btn:disabled { opacity: .4; cursor: not-allowed; }
+  .btn-discord { background: var(--discord); box-shadow: 0 0 24px rgba(88,101,242,.5); }
+  .btn-gold { background: #fff; color: #3d2289; box-shadow: 0 0 24px rgba(255,255,255,.3); }
+  .btn-ghost { background: transparent; border: 1px solid var(--line); padding: 9px 13px; font-size: 12px; }
+  .btn-ghost:hover { border-color: var(--neon); box-shadow: 0 0 14px rgba(143,91,255,.5); }
+  .alert { padding: 12px 16px; margin-bottom: 18px; font-size: 14px; font-weight: 700; }
+  .alert-err { background: rgba(255, 107, 107, .14); border: 1px solid rgba(255, 140, 140, .7); }
+  .alert-info { background: rgba(143, 91, 255, .14); border: 1px solid rgba(143, 91, 255, .6); text-align: center; }
+  .userbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+  .who { display: flex; align-items: center; gap: 10px; font-weight: 800; }
+  .who img { width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--neon); box-shadow: 0 0 12px rgba(143,91,255,.7); }
+  .tabs { display: flex; gap: 6px; }
+  .tab { background: transparent; border: 1px solid var(--line); color: #fff; padding: 9px 14px; cursor: pointer; font-weight: 800; font-family: inherit; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+  .tab.active { color: #3d2289; background: #fff; border-color: #fff; }
+
+  /* Une catégorie = un carton */
+  .cat { animation: rise .5s cubic-bezier(.2,.8,.2,1) both; }
+  .cat:nth-child(2) { animation-delay: .06s; } .cat:nth-child(3) { animation-delay: .12s; }
+  .cat:nth-child(4) { animation-delay: .18s; } .cat:nth-child(5) { animation-delay: .24s; }
+  .cat:nth-child(6) { animation-delay: .3s; } .cat:nth-child(7) { animation-delay: .36s; }
+  @keyframes rise { from { opacity: 0; transform: translateY(16px); } }
+  .cat-head { text-align: center; margin-bottom: 4px; }
+  .cat h2 { margin: 0; font-size: clamp(22px, 4vw, 34px); line-height: 1.05; font-weight: 900; text-transform: uppercase; letter-spacing: .02em;
+    text-shadow: 0 0 4px rgba(255,255,255,.8), 0 0 16px rgba(190,150,255,.9), 0 0 40px rgba(143,91,255,.8); }
+  .badge { display: inline-block; margin-top: 8px; font-size: 11px; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; color: var(--lilac); }
+  .desc { color: var(--muted); font-size: 14px; margin: 6px 0 18px; font-weight: 600; text-align: center; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+  .nominee {
+    position: relative; text-align: center; background: rgba(7, 6, 12, .35); color: #fff; border: 1px solid rgba(255,255,255,.35);
+    padding: 14px 12px; cursor: pointer; font-family: inherit; font-size: 15px; font-weight: 900; text-transform: uppercase; letter-spacing: .04em;
+    display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 56px; justify-content: center;
+    transition: transform .15s ease, box-shadow .15s ease, background .15s ease, border-color .15s ease;
+  }
+  .nominee:hover:not(:disabled) { transform: translateY(-2px); border-color: #fff; box-shadow: 0 0 18px rgba(190,150,255,.6); }
+  .nominee.selected { background: #fff; color: #3d2289; border-color: #fff; box-shadow: 0 0 0 3px var(--accent), 0 0 28px rgba(255,79,216,.55); animation: pop .25s ease; }
+  .nominee.selected::after { content: "✓ Ton choix"; font-size: 10px; font-weight: 900; letter-spacing: .16em; color: var(--accent); }
+  @keyframes pop { 50% { transform: scale(1.04); } }
+  .nominee:disabled { cursor: default; opacity: .85; }
+  .nominee .detail { font-weight: 600; font-size: 11px; opacity: .7; text-transform: none; letter-spacing: 0; }
+  .nominee a { font-weight: 800; font-size: 11px; color: inherit; text-decoration: underline; text-underline-offset: 2px; text-transform: none; }
+  .soon { color: var(--lilac); font-size: 14px; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; text-align: center; text-shadow: 0 0 14px rgba(143,91,255,.8); }
+
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; padding: 14px 20px; z-index: 6; background: rgba(7, 6, 12, .92); backdrop-filter: blur(10px); border-top: 2px solid var(--neon); box-shadow: 0 -4px 24px rgba(143,91,255,.35); }
+  .bar-inner { max-width: 900px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .bar-msg { color: var(--muted); font-size: 13px; font-weight: 800; letter-spacing: .04em; }
+  .bar-msg.ok { color: var(--ok); }
+  .bar-msg.err { color: var(--red); }
+
+  /* Résultats (visible seulement par l'admin) */
+  .res-meta { color: var(--muted); font-size: 13px; font-weight: 700; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .pools { color: var(--muted); font-size: 12px; margin: 6px 0 12px; font-weight: 700; text-align: center; }
+  .row { margin: 12px 0; }
+  .row-top { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 6px; }
+  .row-top b { font-weight: 900; text-transform: uppercase; }
+  .row-top span { font-weight: 900; }
+  .track { height: 10px; background: rgba(255, 255, 255, .12); overflow: hidden; }
+  .fill { height: 100%; background: linear-gradient(90deg, #fff, var(--neon)); box-shadow: 0 0 12px var(--neon); animation: grow .8s cubic-bezier(.2,.8,.2,1) both; transform-origin: left; }
+  @keyframes grow { from { transform: scaleX(0); } }
+  .row.first .row-top b::before { content: "🏆 "; }
+  .row-votes { color: var(--muted); font-size: 12px; margin-top: 5px; font-weight: 600; }
+  .note { font-size: 12px; color: var(--muted); margin-top: 8px; font-weight: 600; }
+  .hidden { display: none !important; }
+  .spinner { text-align: center; padding: 40px 0; font-weight: 900; letter-spacing: .2em; text-transform: uppercase; color: var(--lilac); }
+  footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 30px; font-weight: 600; }
+  @media (max-width: 600px) { .card { padding: 0 14px 22px; } .card::before { margin: 0 -14px 18px; } .grid { grid-template-columns: 1fr 1fr; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<nav>
+  <a href="../"><img src="../media/logo-pole-blanc.png" alt="Pole Championship"></a>
+  <a class="back" href="../">← Le site</a>
+</nav>
+<div class="wrap">
+  <header>
+    <div class="rig"><div class="lights"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="fence"></div></div>
+    <div class="wall"><div class="wall-in">
+      <div class="label">Pole Awards · The Second Stint</div>
+      <h1 class="glow">À vous de voter !</h1>
+      <div class="sub glow">Live samedi 19 décembre sur Twitch</div>
+    </div></div>
+    <div class="stage"></div>
+  </header>
+
+  <div id="error" class="alert alert-err hidden"></div>
+
+  <section id="view-loading" class="spinner">Chargement…</section>
+
+  <section id="view-login" class="card center hidden">
+    <h2 class="glow" style="margin:0 0 10px;font-size:clamp(20px,3.4vw,28px)">Connecte-toi avec Discord</h2>
+    <p class="desc" style="margin-bottom:20px">
+      Le site lit seulement ton pseudo et tes rôles sur le serveur de la Pole, pour savoir quel bulletin te donner.
+      Il ne peut rien publier ni lire tes messages.
+    </p>
+    <button id="btn-login" class="btn btn-discord">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.3a18.4 18.4 0 0 0-5.6 0L8.6 3a19.7 19.7 0 0 0-4.9 1.5C.6 9.1-.3 13.6.1 18.1a19.9 19.9 0 0 0 6 3l1.3-2.1c-.7-.3-1.4-.6-2-1l.5-.4a14.2 14.2 0 0 0 12.2 0l.5.4c-.6.4-1.3.7-2 1l1.3 2.1a19.8 19.8 0 0 0 6-3c.5-5.2-.9-9.7-3.6-13.7zM8 15.3c-1.2 0-2.2-1.1-2.2-2.4S6.8 10.5 8 10.5s2.2 1.1 2.2 2.4-1 2.4-2.2 2.4zm8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4z"/></svg>
+      Se connecter avec Discord
+    </button>
+  </section>
+
+  <section id="view-app" class="hidden">
+    <div class="userbar">
+      <div class="who"><img id="avatar" alt=""><span id="username"></span></div>
+      <div class="tabs">
+        <button id="tab-vote" class="tab active">Voter</button>
+        <button id="tab-results" class="tab hidden">Résultats</button>
+        <button id="btn-logout" class="btn btn-ghost">Déconnexion</button>
+      </div>
+    </div>
+    <div id="status" class="alert alert-info hidden"></div>
+    <div id="ballot"></div>
+    <div id="results" class="hidden"></div>
+  </section>
+
+  <footer>Une voix par compte Discord et par catégorie. Tu peux changer d'avis jusqu'à la fermeture des votes.</footer>
+</div>
+
+<div id="bar" class="bar hidden">
+  <div class="bar-inner">
+    <span id="bar-msg" class="bar-msg"></span>
+    <button id="btn-save" class="btn btn-gold" disabled>Valider mes votes</button>
+  </div>
+</div>
+
+<script>
+// Adresse du Worker Cloudflare (à remplacer par la tienne, sans / à la fin).
+const WORKER_URL = 'https://pole-awards-vote.contactprolite-01.workers.dev';
+
+const ERRORS = {
+  'annule': 'Connexion annulée.',
+  'session': 'La connexion a expiré, réessaie.',
+  'discord': "Discord n'a pas répondu, réessaie dans un instant.",
+  'pas-membre': 'Il faut être sur le serveur Discord de la Pole pour voter.',
+  'votes-fermes': 'Les votes sont fermés.',
+  'pas-le-droit': "Tu ne peux pas voter dans cette catégorie.",
+};
+
+const $ = (id) => document.getElementById(id);
+let state = { me: null, pending: {} };
+
+function token() { return sessionStorage.getItem('pa_session'); }
+
+function showError(msg) {
+  const el = $('error');
+  el.textContent = msg;
+  el.classList.toggle('hidden', !msg);
+}
+
+function show(view) {
+  for (const v of ['loading', 'login', 'app']) $('view-' + v).classList.toggle('hidden', v !== view);
+  $('bar').classList.toggle('hidden', view !== 'app' || $('tab-results').classList.contains('active'));
+}
+
+async function api(path, options = {}) {
+  const res = await fetch(WORKER_URL + path, {
+    ...options,
+    headers: { 'Authorization': 'Bearer ' + token(), ...(options.body ? { 'Content-Type': 'application/json' } : {}) },
+  });
+  const data = await res.json().catch(() => ({}));
+  if (res.status === 401) {
+    sessionStorage.removeItem('pa_session');
+    show('login');
+    throw new Error('Ta session a expiré, reconnecte-toi.');
+  }
+  if (!res.ok) throw new Error(ERRORS[data.error] || 'Erreur, réessaie.');
+  return data;
+}
+
+function fmtDate(iso) {
+  return new Date(iso).toLocaleString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+}
+
+function el(tag, attrs = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === 'class') node.className = v;
+    else if (k.startsWith('on')) node.addEventListener(k.slice(2), v);
+    else node.setAttribute(k, v);
+  }
+  for (const c of children) if (c != null) node.append(c);
+  return node;
+}
+
+function renderBallot() {
+  const { me, pending } = state;
+  const open = me.window.open;
+  const box = $('ballot');
+  box.replaceChildren();
+
+  const status = $('status');
+  if (!open) {
+    status.textContent = me.window.opensAt && Date.parse(me.window.opensAt) > Date.now()
+      ? 'Les votes ouvrent ' + fmtDate(me.window.opensAt) + '.'
+      : 'Les votes sont fermés. Rendez-vous au live !';
+  } else {
+    status.textContent = me.window.closesAt ? 'Votes ouverts jusqu’au ' + fmtDate(me.window.closesAt) + '.' : '';
+  }
+  status.classList.toggle('hidden', !status.textContent);
+
+  for (const cat of me.categories) {
+    const current = pending[cat.id] ?? cat.myVote;
+    const card = el('div', { class: 'card cat' },
+      el('div', { class: 'cat-head' },
+        el('h2', {}, cat.name),
+        el('span', { class: 'badge' }, 'Tu votes : ' + cat.poolLabel + (cat.poolWeight < 1 ? ' · ' + Math.round(cat.poolWeight * 100) + ' % du résultat' : '')),
+      ),
+      el('p', { class: 'desc' }, cat.desc),
+    );
+    if (!cat.nominees.length) {
+      card.append(el('p', { class: 'soon' }, 'Les nommés arrivent bientôt.'));
+    } else {
+      const grid = el('div', { class: 'grid' });
+      for (const n of cat.nominees) {
+        const btn = el('button', {
+          class: 'nominee' + (current === n.id ? ' selected' : ''),
+          onclick: () => { state.pending[cat.id] = n.id; renderBallot(); },
+        }, n.label);
+        if (!open) btn.disabled = true;
+        if (n.detail) btn.append(el('span', { class: 'detail' }, n.detail));
+        if (n.clip && /^https:\/\//.test(n.clip)) {
+          btn.append(el('a', { href: n.clip, target: '_blank', rel: 'noopener noreferrer', onclick: (e) => e.stopPropagation() }, '▶ Voir le clip'));
+        }
+        grid.append(btn);
+      }
+      card.append(grid);
+    }
+    box.append(card);
+  }
+
+  const changes = Object.entries(pending).filter(([id, v]) => me.categories.find((c) => c.id === id)?.myVote !== v).length;
+  $('btn-save').disabled = !open || changes === 0;
+  const msg = $('bar-msg');
+  if (!msg.dataset.sticky) {
+    msg.className = 'bar-msg';
+    const done = me.categories.filter((c) => c.myVote).length;
+    const votable = me.categories.filter((c) => c.nominees.length).length;
+    msg.textContent = changes
+      ? changes + (changes > 1 ? ' choix à valider' : ' choix à valider')
+      : done + ' / ' + votable + ' catégorie' + (votable > 1 ? 's' : '') + ' votée' + (votable > 1 ? 's' : '');
+  }
+}
+
+function flash(text, kind) {
+  const msg = $('bar-msg');
+  msg.textContent = text;
+  msg.className = 'bar-msg ' + kind;
+  msg.dataset.sticky = '1';
+  setTimeout(() => { delete msg.dataset.sticky; renderBallot(); }, 2500);
+}
+
+async function save() {
+  const btn = $('btn-save');
+  btn.disabled = true;
+  try {
+    await api('/api/vote', { method: 'POST', body: JSON.stringify({ votes: state.pending }) });
+    state.me = await api('/api/me');
+    state.pending = {};
+    renderBallot();
+    flash('Votes enregistrés ✓', 'ok');
+  } catch (e) {
+    flash(e.message, 'err');
+    btn.disabled = false;
+  }
+}
+
+async function loadResults() {
+  const box = $('results');
+  box.replaceChildren(el('div', { class: 'spinner' }, 'Calcul des résultats…'));
+  try {
+    const data = await api('/api/results');
+    box.replaceChildren(el('div', { class: 'res-meta' },
+      el('span', {}, data.voters + ' votant' + (data.voters > 1 ? 's' : '')),
+      el('span', {}, 'Mis à jour ' + fmtDate(data.generatedAt)),
+      el('button', { class: 'btn btn-ghost', onclick: loadResults }, 'Actualiser'),
+    ));
+    for (const cat of data.categories) {
+      const card = el('div', { class: 'card cat' }, el('div', { class: 'cat-head' }, el('h2', {}, cat.name)));
+      card.append(el('p', { class: 'pools' }, cat.pools.map((p) => p.label + ' ' + Math.round(p.weight * 100) + ' % (' + p.voters + ' votant' + (p.voters > 1 ? 's' : '') + ')').join(' · ')));
+      if (!cat.nominees.length) {
+        card.append(el('p', { class: 'soon' }, 'Pas encore de nommés.'));
+      } else {
+        const total = cat.pools.reduce((s, p) => s + p.voters, 0);
+        cat.nominees.forEach((n, i) => {
+          card.append(el('div', { class: 'row' + (i === 0 && total ? ' first' : '') },
+            el('div', { class: 'row-top' }, el('b', {}, n.label), el('span', {}, n.score.toLocaleString('fr-FR') + ' %')),
+            el('div', { class: 'track' }, el('div', { class: 'fill', style: 'width:' + n.score + '%' })),
+            el('div', { class: 'row-votes' }, cat.pools.map((p) => p.label + ' : ' + n.votes[p.id]).join(' · ')),
+          ));
+        });
+        if (cat.redistributed) card.append(el('p', { class: 'note' }, 'Un groupe n’a pas encore voté : sa part est répartie sur les autres pour l’instant.'));
+        if (total && cat.nominees.length > 1 && cat.nominees[0].score === cat.nominees[1].score) {
+          card.append(el('p', { class: 'note' }, '⚠ Égalité en tête.'));
+        }
+      }
+      box.append(card);
+    }
+  } catch (e) {
+    box.replaceChildren(el('div', { class: 'alert alert-err' }, e.message));
+  }
+}
+
+function switchTab(tab) {
+  const results = tab === 'results';
+  $('tab-vote').classList.toggle('active', !results);
+  $('tab-results').classList.toggle('active', results);
+  $('ballot').classList.toggle('hidden', results);
+  $('status').classList.toggle('hidden', results || !$('status').textContent);
+  $('results').classList.toggle('hidden', !results);
+  $('bar').classList.toggle('hidden', results);
+  if (results) loadResults();
+}
+
+async function init() {
+  // Retour de Discord : #session=... ou #erreur=...
+  const hash = new URLSearchParams(location.hash.slice(1));
+  if (hash.get('session')) sessionStorage.setItem('pa_session', hash.get('session'));
+  if (hash.get('erreur')) showError(ERRORS[hash.get('erreur')] || 'Erreur de connexion, réessaie.');
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+
+  if (!token()) return show('login');
+  try {
+    state.me = await api('/api/me');
+  } catch (e) {
+    if (token()) { showError(e.message); return show('login'); }
+    return;
+  }
+  $('avatar').src = state.me.user.avatar;
+  $('username').textContent = state.me.user.name;
+  $('tab-results').classList.toggle('hidden', !state.me.isAdmin);
+  show('app');
+  renderBallot();
+}
+
+$('btn-login').addEventListener('click', () => { location.href = WORKER_URL + '/login'; });
+$('btn-logout').addEventListener('click', () => { sessionStorage.removeItem('pa_session'); state = { me: null, pending: {} }; show('login'); });
+$('btn-save').addEventListener('click', save);
+$('tab-vote').addEventListener('click', () => switchTab('vote'));
+$('tab-results').addEventListener('click', () => switchTab('results'));
+init();
+</script>
+</body>
+</html>
